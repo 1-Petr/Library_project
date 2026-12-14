@@ -1,4 +1,5 @@
 import tkinter as tk
+from tkinter import ttk
 from src.library import Library
 
 class App(tk.Tk):
@@ -7,20 +8,21 @@ class App(tk.Tk):
         self.title("Библиотека")
         self.geometry("500x400")
         self.lib = Library()
+        style = ttk.Style()
 
-        tk.Label(self, text="Название:").pack()
-        self.entry_title = tk.Entry(self)
+        ttk.Label(self, text="Название:").pack()
+        self.entry_title = ttk.Entry(self)
         self.entry_title.pack()
 
-        tk.Label(self,text="Автор:").pack()
-        self.entry_author = tk.Entry(self)
+        ttk.Label(self,text="Автор:").pack()
+        self.entry_author = ttk.Entry(self)
         self.entry_author.pack()
 
-        tk.Label(self, text="ISBN:").pack()
-        self.entry_isbn = tk.Entry(self)
+        ttk.Label(self, text="ISBN:").pack()
+        self.entry_isbn = ttk.Entry(self)
         self.entry_isbn.pack()
 
-        tk.Button(self, text="Добавить книгу", command=self.add_book).pack(pady=5)
+        ttk.Button(self, text="Добавить книгу", command=self.add_book).pack(pady=5)
 
         self.book_list = tk.Listbox(self, height=10)
         self.book_list.pack(fill="both", expand=True, padx=10, pady=10)
