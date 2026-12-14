@@ -4,13 +4,15 @@ from src.models import Book, User, VipUser
 
 
 class Library:
-    def __init__(self):
+    def __init__(self, logger=print):
         self.books = []
         self.users = []
+        self.log = logger
 
     def add_book(self, title, author, isbn):
         new_book = Book(title, author, isbn)
         self.books.append(new_book)
+        self.log(f"Книга {title} добавлена.")
 
     def add_user(self, name, is_vip=False):
         if is_vip:
@@ -20,36 +22,36 @@ class Library:
         while any(u.user_id == new_user.user_id for u in self.users):
             new_user.user_id == random.randint(100_000,999_999)
         self.users.append(new_user)
-        print(f"{name} (ID: {new_user.user_id}, добавлен в список. Лимит книг: {new_user.max_books}")
+        self.log(f"{name} (ID: {new_user.user_id}, добавлен в список. Лимит книг: {new_user.max_books}")
 
     def borrow_book(self, user_name, book_name):
         user = next((u for u in self.users if u.name == user_name), None)
         if user is None:
-            print(f"Читатель {user_name} не зарегистрирован.")
+            self.log(f"Читатель {user_name} не зарегистрирован.")
             return
         if not user.can_borrow():
-            print(f"У читателя {user_name} лимит книг: {user.max_books}")
+            self.log(f"У читателя {user_name} лимит книг: {user.max_books}")
             return
         book = next((b for b in self.books if b.title == book_name), None)
         if book is None:
-            print(f"Книга не найдена в библиотеке: {book_name}")
+            self.log(f"Книга не найдена в библиотеке: {book_name}")
             return
         if not book.is_available:
-            print("Книга уже выдана")
+            self.log("Книга уже выдана")
             return
         book.is_available = False
         user.borrowed_books.append(book)
-        print(f"Читатель {user_name} взял книгу {book_name}")
+        self.log(f"Читатель {user_name} взял книгу {book_name}")
 
     def return_book(self, user_name, book_name):
         user = next((u for u in self.users if u.name == user_name), None)
         if user is None:
-            print(f"Читатель {user_name} не зарегистрирован.")
+            self.log(f"Читатель {user_name} не зарегистрирован.")
             return
         book = next((b for b in user.borrowed_books if b.title == book_name), None)
         if book is None:
-            print(f"Книга {book_name} не найдена у читателя: {user_name}")
+            self.log(f"Книга {book_name} не найдена у читателя: {user_name}")
             return
         book.is_available = True
         user.borrowed_books.remove(book)
-        print(f"Читатель {user_name} вернул книгу {book_name}")
+        self.log(f"Читатель {user_name} вернул книгу {book_name}")

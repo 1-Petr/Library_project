@@ -1,9 +1,9 @@
 import random
 class Book:
-    def __init__(self, title, author, id):
+    def __init__(self, title, author, isbn):
         self.title = title
         self.author = author
-        self.id = id
+        self.isbn = isbn
         self.is_available = True
 
     def __str__(self):
