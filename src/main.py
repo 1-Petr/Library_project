@@ -20,7 +20,7 @@ def show_users(lib):
         # проще определить по атрибуту max_books:
         role = "VIP" if user.max_books == 5 else "Обычный"
         books = ", ".join(b.title for b in user.borrowed_books) or "нет книг"
-        print(f"- {user.name} ({role}, лимит {user.max_books}) | На руках: {books}")
+        print(f"- [{user.user_id}] {user.name} ({role}, лимит {user.max_books}) | На руках: {books}")
 
 
 def main():

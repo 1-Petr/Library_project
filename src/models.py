@@ -1,8 +1,9 @@
+import random
 class Book:
-    def __init__(self, title, author, isbn):
+    def __init__(self, title, author, id):
         self.title = title
         self.author = author
-        self.isbn = isbn
+        self.id = id
         self.is_available = True
 
     def __str__(self):
@@ -15,6 +16,7 @@ class User:
         self.name = name
         self.borrowed_books = []
         self.max_books = 2
+        self.user_id = random.randint(100_000,999_999)
 
     def can_borrow(self):
         return len(self.borrowed_books) < self.max_books

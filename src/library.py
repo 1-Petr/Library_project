@@ -1,3 +1,5 @@
+import random
+
 from src.models import Book, User, VipUser
 
 
@@ -15,8 +17,10 @@ class Library:
             new_user = VipUser(name)
         else:
             new_user = User(name)
+        while any(u.user_id == new_user.user_id for u in self.users):
+            new_user.user_id == random.randint(100_000,999_999)
         self.users.append(new_user)
-        print(f"{name}, добавлен в список. Лимит книг: {new_user.max_books}")
+        print(f"{name} (ID: {new_user.user_id}, добавлен в список. Лимит книг: {new_user.max_books}")
 
     def borrow_book(self, user_name, book_name):
         user = next((u for u in self.users if u.name == user_name), None)
