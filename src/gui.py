@@ -50,7 +50,8 @@ class App(tk.Tk):
         if not users:
             return
         for user in users:
-            self.list_all.insert(tk.END, f"Имя: {user.name} (ID: {user.user_id}, лимит {user.max_books}). Список книг: {user.borrowed_books}")
+            books = ", ".join(b.title for b in user.borrowed_books) or "нет книг"
+            self.list_all.insert(tk.END, f"Имя: {user.name} (ID: {user.user_id}, лимит {user.max_books}). Список книг: {books}")
 
     def add_book(self):
         title = self.entry_title.get().strip()
