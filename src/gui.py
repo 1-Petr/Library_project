@@ -6,9 +6,13 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Библиотека")
-        self.geometry("600x500")
+        self.geometry("700x500")
         self.lib = Library()
         style = ttk.Style()
+        self.grid_columnconfigure(0, weight=1)
+        self.grid_columnconfigure(1, weight=1)
+        self.grid_columnconfigure(2, weight=1)
+        self.grid_rowconfigure(8, weight=1)
 
         ttk.Label(self, text="Название:").grid(row=0, column=2)
         self.entry_title = ttk.Entry(self)
@@ -34,7 +38,19 @@ class App(tk.Tk):
         ttk.Button(self, text="Добавить пользователя", command=self.add_user).grid(row=3, column=0)
 
         self.list_all = tk.Listbox(self, height=10, width=20)
-        self.list_all.grid(column=0, row=7)
+        self.list_all.grid(row=8, column=0, columnspan=4, sticky="nsew", padx=10, pady=10)
+        scroll = ttk.Scrollbar(self, orient="vertical", command=self.list_all.yview)
+        scroll.grid(row=8, column=4, sticky="ns")
+        self.list_all.config(yscrollcommand=scroll.set)
+
+        ttk.Button(self, text="Вывести список читателей", command=self.check_users).grid(row=4, column=3)
+
+    def check_users(self):
+        users = self.lib.users
+        if not users:
+            return
+        for user in users:
+            self.list_all.insert(tk.END, f"Имя: {user.name} (ID: {user.user_id}, лимит {user.max_books}). Список книг: {user.borrowed_books}")
 
     def add_book(self):
         title = self.entry_title.get().strip()
