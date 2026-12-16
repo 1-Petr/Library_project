@@ -1,47 +1,61 @@
 import tkinter as tk
-from tkinter import ttk
-
+import ttkbootstrap as ttk
 from src.library import Library
 
 
-class App(tk.Tk):
+class App(ttk.Window):
     def __init__(self):
-        super().__init__()
+        super().__init__(themename="flatly")
         self.title("📚 Библиотека")
-        self.geometry("950x650")
-        self.minsize(800, 550)
+        self.geometry("950x680")
+        self.minsize(820, 560)
 
-        # Логгер из Library будет писать в журнал и history.txt
         self.lib = Library(logger=self.write_log)
 
-        self._setup_style()
+        self._build_theme_bar()
         self._build_ui()
 
-        # Загружаем данные с диска и сразу обновляем таблицы
         if self.lib.load_from_file():
             self.write_log(
                 f"Загружены данные: книг {len(self.lib.books)}, читателей {len(self.lib.users)}"
             )
         self.refresh_ui()
 
-        # Сохранять при закрытии окна
         self.protocol("WM_DELETE_WINDOW", self.on_close)
 
-    # ---------- Стили ----------
-    def _setup_style(self):
-        style = ttk.Style(self)
-        style.theme_use("clam")
+    def _build_theme_bar(self):
+        bar = ttk.Frame(self, padding=(12, 8, 12, 0))
+        bar.pack(fill="x")
 
-        style.configure(".", font=("Segoe UI", 10))
-        style.configure("TNotebook.Tab", padding=[12, 6], font=("Segoe UI", 10, "bold"))
-        style.configure("Treeview", rowheight=28, font=("Segoe UI", 10))
-        style.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"))
-        style.configure("Accent.TButton", font=("Segoe UI", 10, "bold"))
+        ttk.Label(bar, text="Оформление:").pack(side="left", padx=(0, 8))
 
-    # ---------- Интерфейс ----------
+        ttk.Button(
+            bar,
+            text="☀️ Светлая",
+            bootstyle="secondary-outline",
+            command=lambda: self.change_theme("flatly"),
+        ).pack(side="left", padx=3)
+
+        ttk.Button(
+            bar,
+            text="🌙 Тёмная",
+            bootstyle="secondary-outline",
+            command=lambda: self.change_theme("darkly"),
+        ).pack(side="left", padx=3)
+
+    def change_theme(self, name):
+        self.current_theme = name
+        self.style.theme_use(name)
+        label = "светлая ☀️" if name == "flatly" else "тёмная 🌙"
+        self.write_log(f"Включена {label} тема.")
+
+    def change_theme(self, name):
+        self.style.theme_use(name)
+        self.write_log(f"Тема изменена на: {name}")
+
     def _build_ui(self):
         notebook = ttk.Notebook(self)
-        notebook.pack(fill="both", expand=True, padx=12, pady=(12, 6))
+        notebook.pack(fill="both", expand=True, padx=12, pady=(8, 12))
 
         self.tab_books = ttk.Frame(notebook, padding=10)
         self.tab_users = ttk.Frame(notebook, padding=10)
@@ -75,10 +89,9 @@ class App(tk.Tk):
         self.entry_isbn.pack(pady=(0, 12))
 
         ttk.Button(
-            form, text="Добавить книгу", style="Accent.TButton", command=self.add_book
+            form, text="Добавить книгу", bootstyle="success", command=self.add_book
         ).pack(fill="x")
 
-        # Таблица книг
         table_frame = ttk.Frame(self.tab_books)
         table_frame.pack(side="left", fill="both", expand=True)
 
@@ -94,8 +107,8 @@ class App(tk.Tk):
         self.books_tree.column("isbn", width=90)
         self.books_tree.column("status", width=100, anchor="center")
 
-        self.books_tree.tag_configure("available", foreground="#1b7a1b")
-        self.books_tree.tag_configure("taken", foreground="#b22222")
+        self.books_tree.tag_configure("available", foreground="#2ecc71")
+        self.books_tree.tag_configure("taken", foreground="#e74c3c")
 
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.books_tree.yview)
         self.books_tree.configure(yscrollcommand=scroll.set)
@@ -112,12 +125,12 @@ class App(tk.Tk):
         self.entry_name.pack(pady=(0, 8))
 
         self.var_vip = tk.BooleanVar()
-        ttk.Checkbutton(form, text="VIP (лимит 5 книг)", variable=self.var_vip).pack(
-            anchor="w", pady=(0, 12)
-        )
+        ttk.Checkbutton(
+            form, text="VIP (лимит 5 книг)", variable=self.var_vip, bootstyle="round-toggle"
+        ).pack(anchor="w", pady=(0, 12))
 
         ttk.Button(
-            form, text="Добавить читателя", style="Accent.TButton", command=self.add_user
+            form, text="Добавить читателя", bootstyle="success", command=self.add_user
         ).pack(fill="x")
 
         table_frame = ttk.Frame(self.tab_users)
@@ -137,7 +150,7 @@ class App(tk.Tk):
         self.users_tree.column("limit", width=70, anchor="center")
         self.users_tree.column("books", width=220)
 
-        self.users_tree.tag_configure("vip", foreground="#8a2be2")
+        self.users_tree.tag_configure("vip", foreground="#b388ff")
 
         scroll = ttk.Scrollbar(table_frame, orient="vertical", command=self.users_tree.yview)
         self.users_tree.configure(yscrollcommand=scroll.set)
@@ -161,30 +174,26 @@ class App(tk.Tk):
         btns.grid(row=2, column=0, columnspan=2, pady=12)
 
         ttk.Button(
-            btns, text="📖 Выдать книгу", style="Accent.TButton", command=self.borrow
+            btns, text="📖 Выдать книгу", bootstyle="primary", command=self.borrow
         ).pack(side="left", padx=8)
         ttk.Button(
-            btns, text="↩ Вернуть книгу", style="Accent.TButton", command=self.return_book
+            btns, text="↩ Вернуть книгу", bootstyle="warning", command=self.return_book
         ).pack(side="left", padx=8)
 
-        hint = ttk.Label(
+        ttk.Label(
             self.tab_ops,
             text="Списки книг и читателей обновляются автоматически после добавления.",
-        )
-        hint.pack(anchor="w", padx=15, pady=8)
+        ).pack(anchor="w", padx=15, pady=8)
 
     def _build_log_tab(self):
-        self.log_text = tk.Text(
+        self.log_text = ttk.Text(
             self.tab_log,
             state="disabled",
             wrap="word",
             font=("Consolas", 10),
-            bg="#1e1e1e",
-            fg="#d4d4d4",
-            insertbackground="white",
-            relief="flat",
             padx=8,
             pady=8,
+            height=12,
         )
         scroll = ttk.Scrollbar(self.tab_log, orient="vertical", command=self.log_text.yview)
         self.log_text.configure(yscrollcommand=scroll.set)
@@ -192,7 +201,6 @@ class App(tk.Tk):
         self.log_text.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
 
-    # ---------- Логика ----------
     def write_log(self, message):
         self.log_text.config(state="normal")
         self.log_text.insert(tk.END, message + "\n")
@@ -203,7 +211,6 @@ class App(tk.Tk):
             f.write(message + "\n")
 
     def refresh_ui(self):
-        # 1. Таблица книг
         for row in self.books_tree.get_children():
             self.books_tree.delete(row)
         for book in self.lib.books:
@@ -215,20 +222,18 @@ class App(tk.Tk):
                 tags=(tag,),
             )
 
-        # 2. Таблица читателей
         for row in self.users_tree.get_children():
             self.users_tree.delete(row)
         for user in self.lib.users:
             role = "VIP" if user.max_books == 5 else "Обычный"
             books = ", ".join(b.title for b in user.borrowed_books) or "—"
-            tag = "vip" if role == "VIP" else ""
+            tags = ("vip",) if role == "VIP" else ()
             self.users_tree.insert(
                 "", tk.END,
                 values=(user.name, user.user_id, role, user.max_books, books),
-                tags=(tag,) if tag else (),
+                tags=tags,
             )
 
-        # 3. Выпадающие списки для вкладки операций
         self.combo_user["values"] = [u.name for u in self.lib.users]
         self.combo_book["values"] = [b.title for b in self.lib.books]
 
