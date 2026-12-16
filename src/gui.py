@@ -1,3 +1,4 @@
+import json
 import tkinter as tk
 import ttkbootstrap as ttk
 from src.library import Library
@@ -5,8 +6,12 @@ from src.library import Library
 
 class App(ttk.Window):
     def __init__(self):
-        super().__init__(themename="flatly")
-        self.title("📚 Библиотека")
+        theme = self._load_theme()
+
+        super().__init__(themename=theme)
+        self.current_theme = theme
+
+        self.title("Библиотека")
         self.geometry("950x680")
         self.minsize(820, 560)
 
@@ -23,6 +28,17 @@ class App(ttk.Window):
 
         self.protocol("WM_DELETE_WINDOW", self.on_close)
 
+    def _load_theme(self):
+        try:
+            with open("settings.json", "r", encoding="utf-8") as f:
+                return json.load(f).get("theme", "flatly")
+        except (FileNotFoundError, json.JSONDecodeError):
+            return "flatly"
+
+    def _save_theme(self, name):
+        with open("settings.json", "w", encoding="utf-8") as f:
+            json.dump({"theme": name}, f, ensure_ascii=False, indent=2)
+
     def _build_theme_bar(self):
         bar = ttk.Frame(self, padding=(12, 8, 12, 0))
         bar.pack(fill="x")
@@ -31,14 +47,14 @@ class App(ttk.Window):
 
         ttk.Button(
             bar,
-            text="☀️ Светлая",
+            text="Светлая",
             bootstyle="secondary-outline",
             command=lambda: self.change_theme("flatly"),
         ).pack(side="left", padx=3)
 
         ttk.Button(
             bar,
-            text="🌙 Тёмная",
+            text="Тёмная",
             bootstyle="secondary-outline",
             command=lambda: self.change_theme("darkly"),
         ).pack(side="left", padx=3)
@@ -46,12 +62,9 @@ class App(ttk.Window):
     def change_theme(self, name):
         self.current_theme = name
         self.style.theme_use(name)
+        self._save_theme(name)
         label = "светлая ☀️" if name == "flatly" else "тёмная 🌙"
         self.write_log(f"Включена {label} тема.")
-
-    def change_theme(self, name):
-        self.style.theme_use(name)
-        self.write_log(f"Тема изменена на: {name}")
 
     def _build_ui(self):
         notebook = ttk.Notebook(self)
